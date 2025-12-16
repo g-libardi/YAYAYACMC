@@ -1,0 +1,16 @@
+int x;
+
+void main(void){
+  x = input();
+  if (x < 10) {
+    output(x);
+  } else {
+    x = x + 1;
+  }
+  while (x != 0) {
+    x = x - 1;
+  }
+  return;
+}
+
+

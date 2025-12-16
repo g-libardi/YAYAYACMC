@@ -1,0 +1,55 @@
+int g;
+int arr[10];
+
+int max(int a, int b)
+{
+  if (a > b) return a;
+  else return b;
+}
+
+int sum(int v[], int n)
+{
+  int i;
+  int s;
+
+  i = 0;
+  s = 0;
+  while (i < n) {
+    s = s + v[i];
+    i = i + 1;
+  }
+
+  return s;
+}
+
+void fill(int v[], int n)
+{
+  int i;
+  i = 0;
+  while (i < n) {
+    v[i] = i * 2 + 1;
+    i = i + 1;
+  }
+  return;
+}
+
+void main(void)
+{
+  int total;
+  int m;
+
+  g = 3;
+  fill(arr, 10);
+  total = sum(arr, 10);
+
+  if (total != 0) {
+    m = max(total, g);
+  } else {
+    m = 0;
+  }
+
+  while (m > 0) {
+    m = m - 1;
+  }
+}
+

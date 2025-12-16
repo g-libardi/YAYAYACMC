@@ -1,0 +1,7 @@
+1 INT ('int')
+1 ID ('main')
+1 LEFT_PAREN ('(')
+1 RIGHT_PAREN (')')
+2 RETURN ('return')
+2 NUM ('1')
+2 SEMICOLON (';')

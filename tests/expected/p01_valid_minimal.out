@@ -1,0 +1,13 @@
+=== SYMBOL TABLE ===
+name	kind	type	depth	line	extra
+main	FUNC	void	0	1	params=0
+output	FUNC	void	0	0	params=1	builtin
+input	FUNC	int	0	0	params=0	builtin
+=== AST (dot) ===
+out/ast.dot
+=== IR (quadruples) ===
+(FUN, void, main, -)
+(RET, -, -, -)
+(END, main, -, -)
+
+
