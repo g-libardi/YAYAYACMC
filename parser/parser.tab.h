@@ -45,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 61 "parser/parser.y"
+#line 66 "parser/parser.y"
 
     typedef struct ASTNode ASTNode;
 
@@ -95,7 +95,7 @@ extern int yydebug;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 65 "parser/parser.y"
+#line 70 "parser/parser.y"
 
     char* str;
     ASTNode* node;

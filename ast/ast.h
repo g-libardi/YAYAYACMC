@@ -43,10 +43,26 @@ struct ASTNode {
     ASTNode* next;
 };
 
+/**
+ * Aloca e inicializa um nó de AST.
+ */
 ASTNode* ast_new(ASTKind kind, int line);
+
+/**
+ * Aloca um nó de AST e copia o texto para dentro do nó.
+ */
 ASTNode* ast_new_text(ASTKind kind, int line, const char* text);
+
+/**
+ * Libera uma árvore/lista de AST (incluindo `text` e subestruturas).
+ */
 void ast_free(ASTNode* n);
 
+/**
+ * Concatena um item ao final de uma lista encadeada via `next`.
+ *
+ * Retorna a cabeça da lista resultante.
+ */
 ASTNode* ast_list_append(ASTNode* list, ASTNode* item);
 
 #endif

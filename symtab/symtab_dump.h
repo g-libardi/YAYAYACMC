@@ -4,6 +4,9 @@
 #include "symtab.h"
 #include <stdio.h>
 
+/**
+ * Imprime um dump da tabela de símbolos.
+ */
 void symtab_dump(FILE* out, const Symtab* st);
 
 #endif

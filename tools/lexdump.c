@@ -5,6 +5,9 @@ extern int yylex(void);
 
 int lexer_emit_tokens = 1;
 
+/**
+ * Executa apenas a análise léxica e imprime o stream de tokens.
+ */
 int main(int argc, char** argv) {
     if (argc != 2) {
         fprintf(stderr, "Usage: %s <filename>\n", argv[0]);

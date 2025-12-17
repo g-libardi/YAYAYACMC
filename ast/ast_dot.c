@@ -1,6 +1,9 @@
 #include "ast_dot.h"
 #include <stdio.h>
 
+/**
+ * Converte o enum do tipo de nó para nome legível.
+ */
 static const char* kind_name(ASTKind k) {
     switch (k) {
         case AST_PROGRAM: return "PROGRAM";
@@ -27,6 +30,9 @@ static const char* kind_name(ASTKind k) {
     }
 }
 
+/**
+ * Converte uma string para um formato seguro para uso em labels do DOT.
+ */
 static void dot_escape(FILE* f, const char* s) {
     for (const unsigned char* p = (const unsigned char*)s; p && *p; ++p) {
         if (*p == '"' || *p == '\\') fputc('\\', f);
@@ -38,6 +44,9 @@ static void dot_escape(FILE* f, const char* s) {
     }
 }
 
+/**
+ * Emite a declaração de um nó no DOT.
+ */
 static void emit_node(FILE* f, const ASTNode* n) {
     if (!n) return;
     fprintf(f, "  n%p [label=\"%s", (void*)n, kind_name(n->kind));
@@ -48,6 +57,9 @@ static void emit_node(FILE* f, const ASTNode* n) {
     fprintf(f, "\\n(line %d)\"];\n", n->line);
 }
 
+/**
+ * Emite uma aresta no DOT entre dois nós, com um rótulo para indicar o papel do ponteiro.
+ */
 static void emit_edge(FILE* f, const ASTNode* from, const ASTNode* to, const char* label) {
     if (!from || !to) return;
     fprintf(f, "  n%p -> n%p [label=\"", (void*)from, (void*)to);
@@ -55,6 +67,12 @@ static void emit_edge(FILE* f, const ASTNode* from, const ASTNode* to, const cha
     fputs("\"];\n", f);
 }
 
+/**
+ * Percorre a AST em profundidade, emitindo nós e conexões (left/right/next).
+ *
+ * A travessia segue os ponteiros estruturais do nó; caso exista compartilhamento de nós,
+ * o DOT pode conter duplicação de declarações/arestas.
+ */
 static void walk(FILE* f, const ASTNode* n) {
     if (!n) return;
     emit_node(f, n);
@@ -73,6 +91,11 @@ static void walk(FILE* f, const ASTNode* n) {
     }
 }
 
+/**
+ * Serializa a AST em um arquivo DOT para inspeção visual (Graphviz).
+ *
+ * Retorna 1 em sucesso e 0 quando não é possível abrir/criar o arquivo.
+ */
 int ast_write_dot(const ASTNode* root, const char* path) {
     FILE* f = fopen(path, "w");
     if (!f) return 0;

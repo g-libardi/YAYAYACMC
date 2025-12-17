@@ -11,23 +11,35 @@ typedef struct {
     int had_error;
 } TypeInfo;
 
+/**
+ * Reporta um erro semântico e incrementa o contador de erros.
+ */
 static void sem_error(const char* id, int line, int* count) {
     fprintf(stderr, "ERRO SEMANTICO: identificador ''%s'' - LINHA: %d\n", id ? id : "?", line);
     (*count)++;
 }
 
+/**
+ * Retorna o último nó de uma lista encadeada.
+ */
 static const ASTNode* last_in_list(const ASTNode* n) {
     const ASTNode* cur = n;
     while (cur && cur->next) cur = cur->next;
     return cur;
 }
 
+/**
+ * Extrai o nome de um nó AST_ID e escreve em `out`.
+ */
 static int ast_id_name(const ASTNode* idn, const char** out) {
     if (!idn || idn->kind != AST_ID || !idn->text) return 0;
     *out = idn->text;
     return 1;
 }
 
+/**
+ * Obtém um identificador "primário" associado a um nó para mensagens de erro.
+ */
 static const char* primary_identifier(const ASTNode* n) {
     if (!n) return NULL;
     if (n->kind == AST_VAR && n->left && n->left->kind == AST_ID) return n->left->text;
@@ -36,6 +48,9 @@ static const char* primary_identifier(const ASTNode* n) {
     return NULL;
 }
 
+/**
+ * Constrói um TypeInfo marcando estado de erro.
+ */
 static TypeInfo type_error(void) {
     TypeInfo t;
     t.type = TYPE_INT;
@@ -49,6 +64,9 @@ static TypeInfo check_expr(const ASTNode* n, Symtab* st, int* errors);
 
 static void check_stmt_list(const ASTNode* list, Symtab* st, int* errors);
 
+/**
+ * Registra uma declaração de variável (ou array) no escopo atual.
+ */
 static void declare_var_decl(const ASTNode* decl, Symtab* st, int* errors) {
     const char* name = NULL;
     if (!decl || decl->kind != AST_VAR_DECL || !decl->left || !ast_id_name(decl->left, &name)) return;
@@ -69,6 +87,9 @@ static void declare_var_decl(const ASTNode* decl, Symtab* st, int* errors) {
     }
 }
 
+/**
+ * Declara parâmetros formais no escopo atual.
+ */
 static void declare_params(const ASTNode* params, Symtab* st, int* errors) {
     for (const ASTNode* p = params; p; p = p->next) {
         if (p->kind != AST_PARAM || !p->left) continue;
@@ -82,6 +103,9 @@ static void declare_params(const ASTNode* params, Symtab* st, int* errors) {
     }
 }
 
+/**
+ * Converte uma lista de parâmetros de AST para uma assinatura compacta (`ParamSig`).
+ */
 static ParamSig* params_to_sig(const ASTNode* params, int* out_count) {
     int n = 0;
     for (const ASTNode* p = params; p; p = p->next) n++;
@@ -98,6 +122,12 @@ static ParamSig* params_to_sig(const ASTNode* params, int* out_count) {
     return sig;
 }
 
+/**
+ * Verifica um bloco composto: declarações locais + lista de statements.
+ *
+ * Pode opcionalmente criar um novo escopo, permitindo reutilizar a lógica tanto para
+ * corpo de função (escopo já aberto) quanto para blocos aninhados (escopo novo).
+ */
 static void check_compound(const ASTNode* compound, Symtab* st, int* errors, int enter_new_scope) {
     if (!compound || compound->kind != AST_COMPOUND_STMT) return;
     if (enter_new_scope) symtab_enter_scope(st);
@@ -111,6 +141,9 @@ static void check_compound(const ASTNode* compound, Symtab* st, int* errors, int
     if (enter_new_scope) symtab_exit_scope(st);
 }
 
+/**
+ * Verifica um statement individual (efeitos, tipos e subestruturas).
+ */
 static void check_stmt(const ASTNode* s, Symtab* st, int* errors) {
     if (!s) return;
     switch (s->kind) {
@@ -137,12 +170,18 @@ static void check_stmt(const ASTNode* s, Symtab* st, int* errors) {
     }
 }
 
+/**
+ * Verifica uma lista encadeada de statements.
+ */
 static void check_stmt_list(const ASTNode* list, Symtab* st, int* errors) {
     for (const ASTNode* s = list; s; s = s->next) {
         check_stmt(s, st, errors);
     }
 }
 
+/**
+ * Valida o uso de uma variável na forma de expressão (simples ou indexada).
+ */
 static TypeInfo check_var(const ASTNode* v, Symtab* st, int* errors) {
     TypeInfo t = type_error();
     if (!v || v->kind != AST_VAR || !v->left) return t;
@@ -184,6 +223,10 @@ static TypeInfo check_var(const ASTNode* v, Symtab* st, int* errors) {
     return t;
 }
 
+/**
+ * Valida uma chamada de função: existência, aridade e compatibilidade de parâmetros.
+ * Para parâmetros array, exige que o argumento seja uma referência a array (var sem índice),
+ */
 static TypeInfo check_call(const ASTNode* c, Symtab* st, int* errors) {
     TypeInfo t = type_error();
     if (!c || c->kind != AST_CALL || !c->left) return t;
@@ -228,6 +271,9 @@ static TypeInfo check_call(const ASTNode* c, Symtab* st, int* errors) {
     return t;
 }
 
+/**
+ * Verifica uma expressão e retorna metadados de tipo/forma para validações.
+ */
 static TypeInfo check_expr(const ASTNode* n, Symtab* st, int* errors) {
     TypeInfo t = type_error();
     if (!n) return t;
@@ -278,6 +324,10 @@ static TypeInfo check_expr(const ASTNode* n, Symtab* st, int* errors) {
     }
 }
 
+/**
+ * Verifica e registra uma declaração de função, incluindo escopo de parâmetros e corpo.
+ * Impede redefinição de builtins e valida o corpo usando um escopo próprio.
+ */
 static void check_fun_decl(const ASTNode* f, Symtab* st, int* errors) {
     if (!f || f->kind != AST_FUN_DECL || !f->left) return;
     const char* name = NULL;
@@ -306,6 +356,9 @@ static void check_fun_decl(const ASTNode* f, Symtab* st, int* errors) {
     symtab_exit_scope(st);
 }
 
+/**
+ * Verifica todas as declarações globais do programa (variáveis e funções).
+ */
 static void check_global_decls(const ASTNode* decls, Symtab* st, int* errors) {
     for (const ASTNode* d = decls; d; d = d->next) {
         if (d->kind == AST_VAR_DECL) {
@@ -316,6 +369,9 @@ static void check_global_decls(const ASTNode* decls, Symtab* st, int* errors) {
     }
 }
 
+/**
+ * Enforça a regra específica para main.
+ */
 static void check_main_rule(const ASTNode* root, int* errors) {
     if (!root || root->kind != AST_PROGRAM) return;
     const ASTNode* decls = root->left;
@@ -334,6 +390,9 @@ static void check_main_rule(const ASTNode* root, int* errors) {
     }
 }
 
+/**
+ * Executa análise semântica, inicializando a tabela de símbolos e registrando builtins.
+ */
 int semantic_analyze(const ASTNode* root, Symtab* out_symtab) {
     int errors = 0;
     if (!root || root->kind != AST_PROGRAM || !out_symtab) return 0;
@@ -347,6 +406,9 @@ int semantic_analyze(const ASTNode* root, Symtab* out_symtab) {
     return errors;
 }
 
+/**
+ * Wrapper de conveniência para análise semântica sem expor/retornar a tabela de símbolos.
+ */
 int semantic_check(const ASTNode* root) {
     Symtab st;
     int errors = semantic_analyze(root, &st);

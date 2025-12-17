@@ -11,6 +11,9 @@
 
     extern int lexer_emit_tokens;
 
+    /**
+     * Converte o código numérico do token para string.
+     */
     static const char* token_name(int tok) {
         switch (tok) {
             case ELSE: return "ELSE";
@@ -49,6 +52,9 @@
         }
     }
 
+    /**
+     * Printa um lexema para uma string escapada quando necessário.
+     */
     static void print_escaped_lexeme(FILE* out, const char* s) {
         for (const unsigned char* p = (const unsigned char*)s; *p; ++p) {
             switch (*p) {
@@ -68,6 +74,9 @@
         }
     }
 
+    /**
+     * Printa um token no formato especificado no projeto.
+     */
     static void emit_token(int tok) {
         if (!lexer_emit_tokens) {
             return;
@@ -82,16 +91,6 @@ letters     [a-zA-Z]
 digits      [0-9]
 whitespace  [ \t\n]
 
-/*
- * C- Language
- * - Keywords: else, if, int, return, void, while
- * - Math operators: +, -, *, /
- * - Comparison operators: <, <=, >, >=, ==, !=
- * - Assignment operator: =
- * - Delimiters: ; , ( ) [ ] { }
- * - Comment delimiters: slash-star, star-slash
- * - Identifiers, numbers; whitespace/comments are ignored
- */
 
 %x COMMENT
 
@@ -135,8 +134,8 @@ whitespace  [ \t\n]
     fprintf(stderr, "') - LINHA: %d\n", yylineno);
     exit(1);
 }
-<COMMENT>\n { /* yylineno handled by flex */ }
-<COMMENT>.  { /* consume comment content */ }
+<COMMENT>\n { }
+<COMMENT>.  { }
 <COMMENT><<EOF>> {
     fprintf(stderr, "ERRO LEXICO: ('EOF') - LINHA: %d\n", yylineno);
     exit(1);
@@ -154,7 +153,7 @@ whitespace  [ \t\n]
     return NUM;
 }
 
-{whitespace}+ { /* ignore whitespace */ }
+{whitespace}+ { }
 
 <<EOF>> { return 0; }
 

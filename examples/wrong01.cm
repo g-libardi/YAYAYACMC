@@ -1,0 +1,19 @@
+/* A program to perform Euclid's
+   Algorithm to compute gcd. */
+int gcd(int u, int v) {
+  if (v == 0)
+    return u;
+  else
+    return gcd(v, u - (u / v) * v);
+  /* u-u/v*v == u mod v */
+}
+
+int main(void) { /* ERRO: main deve ser void */
+  int x;
+  int y;
+
+  x = input(1); /* ERRO: input() não recebe argumentos */
+  y = input();
+  x = output(gcd(x, y)); /* ERRO: output(...) retorna void */
+  return x;
+}

@@ -1,20 +1,5 @@
 name	kind	type	depth	line	extra
-m	VAR	int	1	39	-
-total	VAR	int	1	38	-
-main	FUNC	void	0	54	params=0
-i	VAR	int	1	27	-
-n	VAR	int	1	25	-
-v	ARRAY	int	1	25	size=-1
-fill	FUNC	void	0	34	params=2
-s	VAR	int	1	13	-
-i	VAR	int	1	12	-
-n	VAR	int	1	10	-
-v	ARRAY	int	1	10	size=-1
-sum	FUNC	int	0	23	params=2
-b	VAR	int	1	4	-
-a	VAR	int	1	4	-
-max	FUNC	int	0	8	params=2
-arr	ARRAY	int	0	2	size=10
-g	VAR	int	0	1	-
+main	FUNC	void	0	14	params=0
+x	VAR	int	0	1	-
 output	FUNC	void	0	0	params=1	builtin
 input	FUNC	int	0	0	params=0	builtin

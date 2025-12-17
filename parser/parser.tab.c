@@ -84,10 +84,13 @@ ASTNode* parser_ast_root = NULL;
 
 static void yyerror(const char* msg);
 
+/**
+ * Converte o nome do token para um lexema.
+ */
 static const char* token_name_to_lexeme(const char* name) {
     if (!name) return "token";
 
-    /* Keywords */
+    /* Palavras reservadas */
     if (strcmp(name, "IF") == 0) return "if";
     if (strcmp(name, "ELSE") == 0) return "else";
     if (strcmp(name, "INT") == 0) return "int";
@@ -95,7 +98,7 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "WHILE") == 0) return "while";
     if (strcmp(name, "RETURN") == 0) return "return";
 
-    /* Delimiters */
+    /* Delimitadores */
     if (strcmp(name, "LEFT_PAREN") == 0) return "(";
     if (strcmp(name, "RIGHT_PAREN") == 0) return ")";
     if (strcmp(name, "LEFT_BRACE") == 0) return "{";
@@ -105,7 +108,7 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "SEMICOLON") == 0) return ";";
     if (strcmp(name, "COMMA") == 0) return ",";
 
-    /* Operators */
+    /* Operadores */
     if (strcmp(name, "PLUS") == 0) return "+";
     if (strcmp(name, "MINUS") == 0) return "-";
     if (strcmp(name, "MULTIPLY") == 0) return "*";
@@ -118,14 +121,16 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "EQUAL") == 0) return "==";
     if (strcmp(name, "NOT_EQUAL") == 0) return "!=";
 
-    /* Categories */
+    /* Identificadores */
     if (strcmp(name, "ID") == 0) return "ID";
+
+    /* Números */
     if (strcmp(name, "NUM") == 0) return "NUM";
 
     return name;
 }
 
-#line 129 "parser/parser.tab.c"
+#line 134 "parser/parser.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -601,13 +606,13 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    86,    86,    95,    96,   100,   101,   105,   113,   126,
-     127,   131,   142,   143,   147,   148,   152,   160,   171,   180,
-     181,   185,   186,   190,   191,   192,   193,   194,   195,   199,
-     205,   206,   210,   216,   233,   242,   244,   253,   259,   263,
-     271,   282,   292,   296,   297,   298,   299,   300,   301,   305,
-     311,   315,   316,   320,   326,   330,   331,   335,   336,   337,
-     338,   347,   358,   359,   363,   364
+       0,    91,    91,   100,   101,   105,   106,   110,   118,   131,
+     132,   136,   147,   148,   152,   153,   157,   165,   176,   185,
+     186,   190,   191,   195,   196,   197,   198,   199,   200,   204,
+     210,   211,   215,   221,   238,   247,   249,   258,   264,   268,
+     276,   287,   297,   301,   302,   303,   304,   305,   306,   310,
+     316,   320,   321,   325,   331,   335,   336,   340,   341,   342,
+     343,   352,   363,   364,   368,   369
 };
 #endif
 
@@ -1510,41 +1515,41 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* program: declaration_list  */
-#line 87 "parser/parser.y"
+#line 92 "parser/parser.y"
     {
         parser_ast_root = ast_new(AST_PROGRAM, yylineno);
         if (parser_ast_root) parser_ast_root->left = (yyvsp[0].node);
         (yyval.node) = parser_ast_root;
     }
-#line 1520 "parser/parser.tab.c"
+#line 1525 "parser/parser.tab.c"
     break;
 
   case 3: /* declaration_list: declaration_list declaration  */
-#line 95 "parser/parser.y"
+#line 100 "parser/parser.y"
                                  { (yyval.node) = ast_list_append((yyvsp[-1].node), (yyvsp[0].node)); }
-#line 1526 "parser/parser.tab.c"
+#line 1531 "parser/parser.tab.c"
     break;
 
   case 4: /* declaration_list: declaration  */
-#line 96 "parser/parser.y"
+#line 101 "parser/parser.y"
                 { (yyval.node) = (yyvsp[0].node); }
-#line 1532 "parser/parser.tab.c"
+#line 1537 "parser/parser.tab.c"
     break;
 
   case 5: /* declaration: var_declaration  */
-#line 100 "parser/parser.y"
+#line 105 "parser/parser.y"
                     { (yyval.node) = (yyvsp[0].node); }
-#line 1538 "parser/parser.tab.c"
+#line 1543 "parser/parser.tab.c"
     break;
 
   case 6: /* declaration: fun_declaration  */
-#line 101 "parser/parser.y"
+#line 106 "parser/parser.y"
                     { (yyval.node) = (yyvsp[0].node); }
-#line 1544 "parser/parser.tab.c"
+#line 1549 "parser/parser.tab.c"
     break;
 
   case 7: /* var_declaration: type_specifier ID SEMICOLON  */
-#line 106 "parser/parser.y"
+#line 111 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[-1].str); }
@@ -1552,11 +1557,11 @@ yyreduce:
         if (n) { n->ctype = (CType)(yyvsp[-2].ival); n->left = idn; }
         (yyval.node) = n;
     }
-#line 1556 "parser/parser.tab.c"
+#line 1561 "parser/parser.tab.c"
     break;
 
   case 8: /* var_declaration: type_specifier ID LEFT_BRACKET NUM RIGHT_BRACKET SEMICOLON  */
-#line 114 "parser/parser.y"
+#line 119 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[-4].str); }
@@ -1566,23 +1571,23 @@ yyreduce:
         if (n) { n->ctype = (CType)(yyvsp[-5].ival); n->left = idn; n->right = size; }
         (yyval.node) = n;
     }
-#line 1570 "parser/parser.tab.c"
+#line 1575 "parser/parser.tab.c"
     break;
 
   case 9: /* type_specifier: INT  */
-#line 126 "parser/parser.y"
+#line 131 "parser/parser.y"
         { (yyval.ival) = TYPE_INT; }
-#line 1576 "parser/parser.tab.c"
+#line 1581 "parser/parser.tab.c"
     break;
 
   case 10: /* type_specifier: VOID  */
-#line 127 "parser/parser.y"
+#line 132 "parser/parser.y"
          { (yyval.ival) = TYPE_VOID; }
-#line 1582 "parser/parser.tab.c"
+#line 1587 "parser/parser.tab.c"
     break;
 
   case 11: /* fun_declaration: type_specifier ID LEFT_PAREN params RIGHT_PAREN compound_stmt  */
-#line 132 "parser/parser.y"
+#line 137 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[-4].str); }
@@ -1590,35 +1595,35 @@ yyreduce:
         if (n) { n->ctype = (CType)(yyvsp[-5].ival); n->left = idn; n->right = (yyvsp[-2].node); idn->next = (yyvsp[0].node); }
         (yyval.node) = n;
     }
-#line 1594 "parser/parser.tab.c"
+#line 1599 "parser/parser.tab.c"
     break;
 
   case 12: /* params: param_list  */
-#line 142 "parser/parser.y"
+#line 147 "parser/parser.y"
                { (yyval.node) = (yyvsp[0].node); }
-#line 1600 "parser/parser.tab.c"
+#line 1605 "parser/parser.tab.c"
     break;
 
   case 13: /* params: VOID  */
-#line 143 "parser/parser.y"
+#line 148 "parser/parser.y"
          { (yyval.node) = NULL; }
-#line 1606 "parser/parser.tab.c"
+#line 1611 "parser/parser.tab.c"
     break;
 
   case 14: /* param_list: param_list COMMA param  */
-#line 147 "parser/parser.y"
+#line 152 "parser/parser.y"
                            { (yyval.node) = ast_list_append((yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1612 "parser/parser.tab.c"
+#line 1617 "parser/parser.tab.c"
     break;
 
   case 15: /* param_list: param  */
-#line 148 "parser/parser.y"
+#line 153 "parser/parser.y"
           { (yyval.node) = (yyvsp[0].node); }
-#line 1618 "parser/parser.tab.c"
+#line 1623 "parser/parser.tab.c"
     break;
 
   case 16: /* param: type_specifier ID  */
-#line 153 "parser/parser.y"
+#line 158 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[0].str); }
@@ -1626,11 +1631,11 @@ yyreduce:
         if (n) { n->ctype = (CType)(yyvsp[-1].ival); n->left = idn; }
         (yyval.node) = n;
     }
-#line 1630 "parser/parser.tab.c"
+#line 1635 "parser/parser.tab.c"
     break;
 
   case 17: /* param: type_specifier ID LEFT_BRACKET RIGHT_BRACKET  */
-#line 161 "parser/parser.y"
+#line 166 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[-2].str); }
@@ -1638,113 +1643,113 @@ yyreduce:
         if (n) { n->ctype = (CType)(yyvsp[-3].ival); n->left = idn; n->right = ast_new(AST_VAR, yylineno); }
         (yyval.node) = n;
     }
-#line 1642 "parser/parser.tab.c"
+#line 1647 "parser/parser.tab.c"
     break;
 
   case 18: /* compound_stmt: LEFT_BRACE local_declarations statement_list RIGHT_BRACE  */
-#line 172 "parser/parser.y"
+#line 177 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_COMPOUND_STMT, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[-1].node); }
         (yyval.node) = n;
     }
-#line 1652 "parser/parser.tab.c"
+#line 1657 "parser/parser.tab.c"
     break;
 
   case 19: /* local_declarations: local_declarations var_declaration  */
-#line 180 "parser/parser.y"
+#line 185 "parser/parser.y"
                                        { (yyval.node) = ast_list_append((yyvsp[-1].node), (yyvsp[0].node)); }
-#line 1658 "parser/parser.tab.c"
+#line 1663 "parser/parser.tab.c"
     break;
 
   case 20: /* local_declarations: %empty  */
-#line 181 "parser/parser.y"
+#line 186 "parser/parser.y"
                 { (yyval.node) = NULL; }
-#line 1664 "parser/parser.tab.c"
+#line 1669 "parser/parser.tab.c"
     break;
 
   case 21: /* statement_list: statement_list statement  */
-#line 185 "parser/parser.y"
+#line 190 "parser/parser.y"
                              { (yyval.node) = ast_list_append((yyvsp[-1].node), (yyvsp[0].node)); }
-#line 1670 "parser/parser.tab.c"
+#line 1675 "parser/parser.tab.c"
     break;
 
   case 22: /* statement_list: %empty  */
-#line 186 "parser/parser.y"
+#line 191 "parser/parser.y"
                 { (yyval.node) = NULL; }
-#line 1676 "parser/parser.tab.c"
+#line 1681 "parser/parser.tab.c"
     break;
 
   case 23: /* statement: expression_stmt  */
-#line 190 "parser/parser.y"
+#line 195 "parser/parser.y"
                     { (yyval.node) = (yyvsp[0].node); }
-#line 1682 "parser/parser.tab.c"
+#line 1687 "parser/parser.tab.c"
     break;
 
   case 24: /* statement: compound_stmt  */
-#line 191 "parser/parser.y"
+#line 196 "parser/parser.y"
                   { (yyval.node) = (yyvsp[0].node); }
-#line 1688 "parser/parser.tab.c"
+#line 1693 "parser/parser.tab.c"
     break;
 
   case 25: /* statement: selection_stmt  */
-#line 192 "parser/parser.y"
+#line 197 "parser/parser.y"
                    { (yyval.node) = (yyvsp[0].node); }
-#line 1694 "parser/parser.tab.c"
+#line 1699 "parser/parser.tab.c"
     break;
 
   case 26: /* statement: iteration_stmt  */
-#line 193 "parser/parser.y"
+#line 198 "parser/parser.y"
                    { (yyval.node) = (yyvsp[0].node); }
-#line 1700 "parser/parser.tab.c"
+#line 1705 "parser/parser.tab.c"
     break;
 
   case 27: /* statement: return_stmt  */
-#line 194 "parser/parser.y"
+#line 199 "parser/parser.y"
                 { (yyval.node) = (yyvsp[0].node); }
-#line 1706 "parser/parser.tab.c"
+#line 1711 "parser/parser.tab.c"
     break;
 
   case 28: /* statement: error RIGHT_BRACE  */
-#line 195 "parser/parser.y"
+#line 200 "parser/parser.y"
                       { yyerrok; (yyval.node) = NULL; }
-#line 1712 "parser/parser.tab.c"
+#line 1717 "parser/parser.tab.c"
     break;
 
   case 29: /* expression_stmt: expression SEMICOLON  */
-#line 200 "parser/parser.y"
+#line 205 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_EXPR_STMT, yylineno);
         if (n) n->left = (yyvsp[-1].node);
         (yyval.node) = n;
     }
-#line 1722 "parser/parser.tab.c"
+#line 1727 "parser/parser.tab.c"
     break;
 
   case 30: /* expression_stmt: SEMICOLON  */
-#line 205 "parser/parser.y"
+#line 210 "parser/parser.y"
               { (yyval.node) = ast_new(AST_EXPR_STMT, yylineno); }
-#line 1728 "parser/parser.tab.c"
+#line 1733 "parser/parser.tab.c"
     break;
 
   case 31: /* expression_stmt: error SEMICOLON  */
-#line 206 "parser/parser.y"
+#line 211 "parser/parser.y"
                     { yyerrok; (yyval.node) = NULL; }
-#line 1734 "parser/parser.tab.c"
+#line 1739 "parser/parser.tab.c"
     break;
 
   case 32: /* selection_stmt: IF LEFT_PAREN expression RIGHT_PAREN statement  */
-#line 211 "parser/parser.y"
+#line 216 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_SELECTION_STMT, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); }
         (yyval.node) = n;
     }
-#line 1744 "parser/parser.tab.c"
+#line 1749 "parser/parser.tab.c"
     break;
 
   case 33: /* selection_stmt: IF LEFT_PAREN expression RIGHT_PAREN statement ELSE statement  */
-#line 217 "parser/parser.y"
+#line 222 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_SELECTION_STMT, yylineno);
         if (n) {
@@ -1758,53 +1763,53 @@ yyreduce:
         }
         (yyval.node) = n;
     }
-#line 1762 "parser/parser.tab.c"
+#line 1767 "parser/parser.tab.c"
     break;
 
   case 34: /* iteration_stmt: WHILE LEFT_PAREN expression RIGHT_PAREN statement  */
-#line 234 "parser/parser.y"
+#line 239 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_ITERATION_STMT, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); }
         (yyval.node) = n;
     }
-#line 1772 "parser/parser.tab.c"
+#line 1777 "parser/parser.tab.c"
     break;
 
   case 35: /* return_stmt: RETURN SEMICOLON  */
-#line 243 "parser/parser.y"
+#line 248 "parser/parser.y"
     { (yyval.node) = ast_new(AST_RETURN_STMT, yylineno); }
-#line 1778 "parser/parser.tab.c"
+#line 1783 "parser/parser.tab.c"
     break;
 
   case 36: /* return_stmt: RETURN expression SEMICOLON  */
-#line 245 "parser/parser.y"
+#line 250 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_RETURN_STMT, yylineno);
         if (n) n->left = (yyvsp[-1].node);
         (yyval.node) = n;
     }
-#line 1788 "parser/parser.tab.c"
+#line 1793 "parser/parser.tab.c"
     break;
 
   case 37: /* expression: var ASSIGN expression  */
-#line 254 "parser/parser.y"
+#line 259 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_ASSIGN_EXPR, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); n->text = strdup("="); }
         (yyval.node) = n;
     }
-#line 1798 "parser/parser.tab.c"
+#line 1803 "parser/parser.tab.c"
     break;
 
   case 38: /* expression: simple_expression  */
-#line 259 "parser/parser.y"
+#line 264 "parser/parser.y"
                       { (yyval.node) = (yyvsp[0].node); }
-#line 1804 "parser/parser.tab.c"
+#line 1809 "parser/parser.tab.c"
     break;
 
   case 39: /* var: ID  */
-#line 264 "parser/parser.y"
+#line 269 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[0].str); }
@@ -1812,11 +1817,11 @@ yyreduce:
         if (n) n->left = idn;
         (yyval.node) = n;
     }
-#line 1816 "parser/parser.tab.c"
+#line 1821 "parser/parser.tab.c"
     break;
 
   case 40: /* var: ID LEFT_BRACKET expression RIGHT_BRACKET  */
-#line 272 "parser/parser.y"
+#line 277 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) { idn->text = (yyvsp[-3].str); }
@@ -1824,11 +1829,11 @@ yyreduce:
         if (n) { n->left = idn; n->right = (yyvsp[-1].node); }
         (yyval.node) = n;
     }
-#line 1828 "parser/parser.tab.c"
+#line 1833 "parser/parser.tab.c"
     break;
 
   case 41: /* simple_expression: additive_expression relop additive_expression  */
-#line 283 "parser/parser.y"
+#line 288 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_SIMPLE_EXPR, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); n->text = strdup(token_name_to_lexeme((yyvsp[-1].ival) == LESS_THAN ? "LESS_THAN" :
@@ -1838,137 +1843,137 @@ yyreduce:
                                                                        (yyvsp[-1].ival) == EQUAL ? "EQUAL" : "NOT_EQUAL")); }
         (yyval.node) = n;
     }
-#line 1842 "parser/parser.tab.c"
+#line 1847 "parser/parser.tab.c"
     break;
 
   case 42: /* simple_expression: additive_expression  */
-#line 292 "parser/parser.y"
+#line 297 "parser/parser.y"
                         { (yyval.node) = (yyvsp[0].node); }
-#line 1848 "parser/parser.tab.c"
+#line 1853 "parser/parser.tab.c"
     break;
 
   case 43: /* relop: LESS_THAN_OR_EQUAL  */
-#line 296 "parser/parser.y"
+#line 301 "parser/parser.y"
                        { (yyval.ival) = LESS_THAN_OR_EQUAL; }
-#line 1854 "parser/parser.tab.c"
+#line 1859 "parser/parser.tab.c"
     break;
 
   case 44: /* relop: LESS_THAN  */
-#line 297 "parser/parser.y"
+#line 302 "parser/parser.y"
               { (yyval.ival) = LESS_THAN; }
-#line 1860 "parser/parser.tab.c"
+#line 1865 "parser/parser.tab.c"
     break;
 
   case 45: /* relop: GREATER_THAN  */
-#line 298 "parser/parser.y"
+#line 303 "parser/parser.y"
                  { (yyval.ival) = GREATER_THAN; }
-#line 1866 "parser/parser.tab.c"
+#line 1871 "parser/parser.tab.c"
     break;
 
   case 46: /* relop: GREATER_THAN_OR_EQUAL  */
-#line 299 "parser/parser.y"
+#line 304 "parser/parser.y"
                           { (yyval.ival) = GREATER_THAN_OR_EQUAL; }
-#line 1872 "parser/parser.tab.c"
+#line 1877 "parser/parser.tab.c"
     break;
 
   case 47: /* relop: EQUAL  */
-#line 300 "parser/parser.y"
+#line 305 "parser/parser.y"
           { (yyval.ival) = EQUAL; }
-#line 1878 "parser/parser.tab.c"
+#line 1883 "parser/parser.tab.c"
     break;
 
   case 48: /* relop: NOT_EQUAL  */
-#line 301 "parser/parser.y"
+#line 306 "parser/parser.y"
               { (yyval.ival) = NOT_EQUAL; }
-#line 1884 "parser/parser.tab.c"
+#line 1889 "parser/parser.tab.c"
     break;
 
   case 49: /* additive_expression: additive_expression addop term  */
-#line 306 "parser/parser.y"
+#line 311 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_ADD_EXPR, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); n->text = strdup((yyvsp[-1].ival) == PLUS ? "+" : "-"); }
         (yyval.node) = n;
     }
-#line 1894 "parser/parser.tab.c"
+#line 1899 "parser/parser.tab.c"
     break;
 
   case 50: /* additive_expression: term  */
-#line 311 "parser/parser.y"
+#line 316 "parser/parser.y"
          { (yyval.node) = (yyvsp[0].node); }
-#line 1900 "parser/parser.tab.c"
+#line 1905 "parser/parser.tab.c"
     break;
 
   case 51: /* addop: PLUS  */
-#line 315 "parser/parser.y"
+#line 320 "parser/parser.y"
          { (yyval.ival) = PLUS; }
-#line 1906 "parser/parser.tab.c"
+#line 1911 "parser/parser.tab.c"
     break;
 
   case 52: /* addop: MINUS  */
-#line 316 "parser/parser.y"
+#line 321 "parser/parser.y"
           { (yyval.ival) = MINUS; }
-#line 1912 "parser/parser.tab.c"
+#line 1917 "parser/parser.tab.c"
     break;
 
   case 53: /* term: term mulop factor  */
-#line 321 "parser/parser.y"
+#line 326 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_TERM, yylineno);
         if (n) { n->left = (yyvsp[-2].node); n->right = (yyvsp[0].node); n->text = strdup((yyvsp[-1].ival) == MULTIPLY ? "*" : "/"); }
         (yyval.node) = n;
     }
-#line 1922 "parser/parser.tab.c"
+#line 1927 "parser/parser.tab.c"
     break;
 
   case 54: /* term: factor  */
-#line 326 "parser/parser.y"
+#line 331 "parser/parser.y"
            { (yyval.node) = (yyvsp[0].node); }
-#line 1928 "parser/parser.tab.c"
+#line 1933 "parser/parser.tab.c"
     break;
 
   case 55: /* mulop: MULTIPLY  */
-#line 330 "parser/parser.y"
+#line 335 "parser/parser.y"
              { (yyval.ival) = MULTIPLY; }
-#line 1934 "parser/parser.tab.c"
+#line 1939 "parser/parser.tab.c"
     break;
 
   case 56: /* mulop: DIVIDE  */
-#line 331 "parser/parser.y"
+#line 336 "parser/parser.y"
            { (yyval.ival) = DIVIDE; }
-#line 1940 "parser/parser.tab.c"
+#line 1945 "parser/parser.tab.c"
     break;
 
   case 57: /* factor: LEFT_PAREN expression RIGHT_PAREN  */
-#line 335 "parser/parser.y"
+#line 340 "parser/parser.y"
                                       { (yyval.node) = (yyvsp[-1].node); }
-#line 1946 "parser/parser.tab.c"
+#line 1951 "parser/parser.tab.c"
     break;
 
   case 58: /* factor: var  */
-#line 336 "parser/parser.y"
+#line 341 "parser/parser.y"
         { (yyval.node) = (yyvsp[0].node); }
-#line 1952 "parser/parser.tab.c"
+#line 1957 "parser/parser.tab.c"
     break;
 
   case 59: /* factor: call  */
-#line 337 "parser/parser.y"
+#line 342 "parser/parser.y"
          { (yyval.node) = (yyvsp[0].node); }
-#line 1958 "parser/parser.tab.c"
+#line 1963 "parser/parser.tab.c"
     break;
 
   case 60: /* factor: NUM  */
-#line 339 "parser/parser.y"
+#line 344 "parser/parser.y"
     {
         ASTNode* n = ast_new(AST_NUM, yylineno);
         if (n) n->text = (yyvsp[0].str);
         (yyval.node) = n;
     }
-#line 1968 "parser/parser.tab.c"
+#line 1973 "parser/parser.tab.c"
     break;
 
   case 61: /* call: ID LEFT_PAREN args RIGHT_PAREN  */
-#line 348 "parser/parser.y"
+#line 353 "parser/parser.y"
     {
         ASTNode* idn = ast_new(AST_ID, yylineno);
         if (idn) idn->text = (yyvsp[-3].str);
@@ -1976,35 +1981,35 @@ yyreduce:
         if (n) { n->left = idn; n->right = (yyvsp[-1].node); }
         (yyval.node) = n;
     }
-#line 1980 "parser/parser.tab.c"
+#line 1985 "parser/parser.tab.c"
     break;
 
   case 62: /* args: arg_list  */
-#line 358 "parser/parser.y"
+#line 363 "parser/parser.y"
              { (yyval.node) = (yyvsp[0].node); }
-#line 1986 "parser/parser.tab.c"
+#line 1991 "parser/parser.tab.c"
     break;
 
   case 63: /* args: %empty  */
-#line 359 "parser/parser.y"
+#line 364 "parser/parser.y"
                 { (yyval.node) = NULL; }
-#line 1992 "parser/parser.tab.c"
+#line 1997 "parser/parser.tab.c"
     break;
 
   case 64: /* arg_list: arg_list COMMA expression  */
-#line 363 "parser/parser.y"
+#line 368 "parser/parser.y"
                               { (yyval.node) = ast_list_append((yyvsp[-2].node), (yyvsp[0].node)); }
-#line 1998 "parser/parser.tab.c"
+#line 2003 "parser/parser.tab.c"
     break;
 
   case 65: /* arg_list: expression  */
-#line 364 "parser/parser.y"
+#line 369 "parser/parser.y"
                { (yyval.node) = (yyvsp[0].node); }
-#line 2004 "parser/parser.tab.c"
+#line 2009 "parser/parser.tab.c"
     break;
 
 
-#line 2008 "parser/parser.tab.c"
+#line 2013 "parser/parser.tab.c"
 
       default: break;
     }
@@ -2228,9 +2233,15 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 367 "parser/parser.y"
+#line 372 "parser/parser.y"
 
 
+/**
+ * Handler de erro sintático do Bison.
+ *
+ * Extrai (de forma best-effort) token inesperado e token esperado a partir da mensagem
+ * verbose do parser, e emite uma linha padronizada com número de linha e lexemas.
+ */
 static void yyerror(const char* msg) {
     const char* unexpected = "token";
     const char* expected = "token";

@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * Cria um novo escopo encadeado ao escopo pai.
+ */
 static Scope* new_scope(Scope* parent) {
     Scope* s = (Scope*)calloc(1, sizeof(Scope));
     if (!s) return NULL;
@@ -10,6 +13,9 @@ static Scope* new_scope(Scope* parent) {
     return s;
 }
 
+/**
+ * Aloca e inicializa um símbolo com metadados básicos.
+ */
 static Symbol* new_symbol(const char* name, SymbolKind kind, CType type, int line, int depth) {
     Symbol* s = (Symbol*)calloc(1, sizeof(Symbol));
     if (!s) return NULL;
@@ -22,12 +28,18 @@ static Symbol* new_symbol(const char* name, SymbolKind kind, CType type, int lin
     return s;
 }
 
+/**
+ * Inicializa a tabela de símbolos e cria o escopo global.
+ */
 void symtab_init(Symtab* st) {
     st->top = NULL;
     st->all = NULL;
     symtab_enter_scope(st);
 }
 
+/**
+ * Libera todos os símbolos e escopos associados à tabela.
+ */
 void symtab_free(Symtab* st) {
     while (st->top) {
         symtab_exit_scope(st);
@@ -43,10 +55,16 @@ void symtab_free(Symtab* st) {
     st->all = NULL;
 }
 
+/**
+ * Abre um novo escopo no topo da pilha.
+ */
 void symtab_enter_scope(Symtab* st) {
     st->top = new_scope(st->top);
 }
 
+/**
+ * Fecha o escopo corrente.
+ */
 void symtab_exit_scope(Symtab* st) {
     if (!st || !st->top) return;
     Scope* scope = st->top;
@@ -54,6 +72,9 @@ void symtab_exit_scope(Symtab* st) {
     free(scope);
 }
 
+/**
+ * Procura um símbolo por nome caminhando do escopo mais interno ao global.
+ */
 const Symbol* symtab_lookup(const Symtab* st, const char* name) {
     if (!st || !name) return NULL;
     for (Scope* s = st->top; s; s = s->parent) {
@@ -64,6 +85,9 @@ const Symbol* symtab_lookup(const Symtab* st, const char* name) {
     return NULL;
 }
 
+/**
+ * Procura um símbolo apenas no escopo atual.
+ */
 const Symbol* symtab_lookup_current(const Symtab* st, const char* name) {
     if (!st || !st->top || !name) return NULL;
     for (Symbol* it = st->top->symbols; it; it = it->next_in_scope) {
@@ -72,6 +96,9 @@ const Symbol* symtab_lookup_current(const Symtab* st, const char* name) {
     return NULL;
 }
 
+/**
+ * Registra um símbolo no escopo atual e na lista global de símbolos alocados.
+ */
 static int declare_symbol(Symtab* st, Symbol* sym) {
     if (!st || !st->top || !sym) return 0;
     if (symtab_lookup_current(st, sym->name)) return 0;
@@ -82,11 +109,17 @@ static int declare_symbol(Symtab* st, Symbol* sym) {
     return 1;
 }
 
+/**
+ * Declara uma variável escalar no escopo atual.
+ */
 int symtab_declare_var(Symtab* st, const char* name, CType type, int line) {
     Symbol* s = new_symbol(name, SYM_VAR, type, line, st && st->top ? st->top->depth : 0);
     return declare_symbol(st, s);
 }
 
+/**
+ * Declara um array no escopo atual, com tamanho opcional (p.ex. -1 para desconhecido).
+ */
 int symtab_declare_array(Symtab* st, const char* name, CType type, int array_size, int line) {
     Symbol* s = new_symbol(name, SYM_ARRAY, type, line, st && st->top ? st->top->depth : 0);
     if (!s) return 0;
@@ -94,6 +127,9 @@ int symtab_declare_array(Symtab* st, const char* name, CType type, int array_siz
     return declare_symbol(st, s);
 }
 
+/**
+ * Declara uma função no escopo atual, copiando a assinatura de parâmetros.
+ */
 int symtab_declare_func(Symtab* st, const char* name, CType ret_type, const ParamSig* params, int param_count, int line) {
     Symbol* s = new_symbol(name, SYM_FUNC, ret_type, line, st && st->top ? st->top->depth : 0);
     if (!s) return 0;
@@ -106,11 +142,17 @@ int symtab_declare_func(Symtab* st, const char* name, CType ret_type, const Para
     return declare_symbol(st, s);
 }
 
+/**
+ * Indica se um nome é reservado para funções builtin do runtime alvo.
+ */
 int symtab_is_builtin_name(const char* name) {
     if (!name) return 0;
     return strcmp(name, "input") == 0 || strcmp(name, "output") == 0;
 }
 
+/**
+ * Insere na tabela as declarações das funções builtin suportadas.
+ */
 void symtab_define_builtins(Symtab* st) {
     ParamSig out_params[1];
     out_params[0].type = TYPE_INT;

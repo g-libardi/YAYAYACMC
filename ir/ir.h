@@ -19,13 +19,17 @@ typedef struct {
 } IRProgram;
 
 void ir_init(IRProgram* p);
+
 void ir_free(IRProgram* p);
 
 char* ir_new_temp(IRProgram* p);
+
 char* ir_new_label(IRProgram* p);
 
 void ir_emit(IRProgram* p, const char* op, const char* arg1, const char* arg2, const char* res);
+
 int ir_write_file(const IRProgram* p, const char* path);
+
 void ir_write_stream(const IRProgram* p, void* file_ptr);
 
 #endif

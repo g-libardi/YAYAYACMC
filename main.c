@@ -20,6 +20,9 @@ extern ASTNode* parser_ast_root;
 void ast_free(ASTNode* n);
 int ast_write_dot(const ASTNode* root, const char* path);
 
+/**
+ * Imprime o "help" de linha de comando.
+ */
 static void print_usage(const char* prog) {
     fprintf(stderr,
             "Usage: %s [flags] <filename> [flags]\n"
@@ -31,6 +34,10 @@ static void print_usage(const char* prog) {
             prog);
 }
 
+/**
+ * Orquestra o pipeline (léxico -> sintático -> semântico -> IR) conforme as flags,
+ * gerando artefatos em `./out` quando aplicável.
+ */
 int main(int argc, char* argv[]) {
     const char* filename = NULL;
     bool run_lexer_only = false;

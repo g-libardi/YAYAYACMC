@@ -9,10 +9,16 @@ typedef struct {
     int is_array_ref;
 } ExprRes;
 
+/**
+ * Converte o tipo semântico para o nome usado nos marcadores de função do IR.
+ */
 static const char* kind_to_type(CType t) {
     return t == TYPE_VOID ? "void" : "int";
 }
 
+/**
+ * Mapeia o lexema de operador relacional para o opcode canônico do IR.
+ */
 static const char* relop_to_op(const char* s) {
     if (!s) return "EQUAL";
     if (strcmp(s, "<") == 0) return "LT";
@@ -24,6 +30,9 @@ static const char* relop_to_op(const char* s) {
     return "EQUAL";
 }
 
+/**
+ * Mapeia operadores aritméticos para operadores do IR.
+ */
 static const char* binop_to_op(const char* s) {
     if (!s) return "ADD";
     if (strcmp(s, "+") == 0) return "ADD";
@@ -36,6 +45,9 @@ static const char* binop_to_op(const char* s) {
 static ExprRes gen_expr(const ASTNode* e, IRProgram* ir);
 static void gen_stmt(const ASTNode* s, IRProgram* ir);
 
+/**
+ * Constrói um resultado de expressão com metadados zerados.
+ */
 static ExprRes make_res(char* place) {
     ExprRes r;
     r.place = place;
@@ -44,6 +56,9 @@ static ExprRes make_res(char* place) {
     return r;
 }
 
+/**
+ * Gera IR para uma referência de variável (com ou sem indexação).
+ */
 static ExprRes gen_var(const ASTNode* v, IRProgram* ir) {
     ExprRes r = make_res(NULL);
     if (!v || v->kind != AST_VAR || !v->left || !v->left->text) return r;
@@ -71,6 +86,9 @@ static ExprRes gen_var(const ASTNode* v, IRProgram* ir) {
     return r;
 }
 
+/**
+ * Gera IR para chamada de função, incluindo passagem de parâmetros.
+ */
 static ExprRes gen_call(const ASTNode* c, IRProgram* ir) {
     ExprRes r = make_res(NULL);
     if (!c || c->kind != AST_CALL || !c->left || !c->left->text) return r;
@@ -98,6 +116,9 @@ static ExprRes gen_call(const ASTNode* c, IRProgram* ir) {
     return r;
 }
 
+/**
+ * Gera IR para expressões e devolve o local temporário onde o valor ficou materializado.
+ */
 static ExprRes gen_expr(const ASTNode* e, IRProgram* ir) {
     ExprRes r = make_res(NULL);
     if (!e) return r;
@@ -153,18 +174,29 @@ static ExprRes gen_expr(const ASTNode* e, IRProgram* ir) {
     }
 }
 
+/**
+ * Gera IR para uma lista linear de statements encadeados via next.
+ */
 static void gen_stmt_list(const ASTNode* list, IRProgram* ir) {
     for (const ASTNode* s = list; s; s = s->next) {
         gen_stmt(s, ir);
     }
 }
 
+/**
+ * Gera IR para um bloco composto.
+ */
 static void gen_compound(const ASTNode* c, IRProgram* ir) {
     if (!c || c->kind != AST_COMPOUND_STMT) return;
     /* locals are in c->left (VAR_DECL list); we ignore ALLOC in this stage */
     gen_stmt_list(c->right, ir);
 }
 
+/**
+ * Gera IR para statements (expressão, return, if/else, while e blocos).
+ * Implementa fluxo de controle com labels e saltos (`IFF`, `GOTO`, `LAB`) e segue
+ * a convenção de `RET` para retorno com/sem valor.
+ */
 static void gen_stmt(const ASTNode* s, IRProgram* ir) {
     if (!s) return;
     switch (s->kind) {
@@ -224,6 +256,10 @@ static void gen_stmt(const ASTNode* s, IRProgram* ir) {
     }
 }
 
+/**
+ * Emite a moldura IR de uma função: início, corpo e marcador de fim.
+ * O corpo é gerado a partir do bloco composto associado ao nó de função.
+ */
 static void gen_fun(const ASTNode* f, IRProgram* ir) {
     if (!f || f->kind != AST_FUN_DECL || !f->left || !f->left->text) return;
     const char* name = f->left->text;
@@ -237,6 +273,9 @@ static void gen_fun(const ASTNode* f, IRProgram* ir) {
     ir_emit(ir, "END", name, "-", "-");
 }
 
+/**
+ * Ponto de entrada da geração de IR a partir da AST.
+ */
 void ir_generate(const ASTNode* root, IRProgram* out) {
     if (!root || root->kind != AST_PROGRAM) return;
     for (const ASTNode* d = root->left; d; d = d->next) {

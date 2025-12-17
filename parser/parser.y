@@ -14,10 +14,13 @@ ASTNode* parser_ast_root = NULL;
 
 static void yyerror(const char* msg);
 
+/**
+ * Converte o nome do token para um lexema.
+ */
 static const char* token_name_to_lexeme(const char* name) {
     if (!name) return "token";
 
-    /* Keywords */
+    /* Palavras reservadas */
     if (strcmp(name, "IF") == 0) return "if";
     if (strcmp(name, "ELSE") == 0) return "else";
     if (strcmp(name, "INT") == 0) return "int";
@@ -25,7 +28,7 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "WHILE") == 0) return "while";
     if (strcmp(name, "RETURN") == 0) return "return";
 
-    /* Delimiters */
+    /* Delimitadores */
     if (strcmp(name, "LEFT_PAREN") == 0) return "(";
     if (strcmp(name, "RIGHT_PAREN") == 0) return ")";
     if (strcmp(name, "LEFT_BRACE") == 0) return "{";
@@ -35,7 +38,7 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "SEMICOLON") == 0) return ";";
     if (strcmp(name, "COMMA") == 0) return ",";
 
-    /* Operators */
+    /* Operadores */
     if (strcmp(name, "PLUS") == 0) return "+";
     if (strcmp(name, "MINUS") == 0) return "-";
     if (strcmp(name, "MULTIPLY") == 0) return "*";
@@ -48,8 +51,10 @@ static const char* token_name_to_lexeme(const char* name) {
     if (strcmp(name, "EQUAL") == 0) return "==";
     if (strcmp(name, "NOT_EQUAL") == 0) return "!=";
 
-    /* Categories */
+    /* Identificadores */
     if (strcmp(name, "ID") == 0) return "ID";
+
+    /* Números */
     if (strcmp(name, "NUM") == 0) return "NUM";
 
     return name;
@@ -366,6 +371,9 @@ arg_list
 
 %%
 
+/**
+ * Handler de erro sintático do Bison.
+ */
 static void yyerror(const char* msg) {
     const char* unexpected = "token";
     const char* expected = "token";

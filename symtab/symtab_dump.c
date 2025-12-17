@@ -1,6 +1,9 @@
 #include "symtab_dump.h"
 #include <string.h>
 
+/**
+ * Converte o kind do símbolo para um rótulo curto.
+ */
 static const char* kind_name(SymbolKind k) {
     switch (k) {
         case SYM_VAR: return "VAR";
@@ -10,10 +13,16 @@ static const char* kind_name(SymbolKind k) {
     }
 }
 
+/**
+ * Converte o tipo semântico para uma string legível.
+ */
 static const char* type_name(CType t) {
     return t == TYPE_VOID ? "void" : "int";
 }
 
+/**
+ * Imprime a tabela de símbolos.
+ */
 void symtab_dump(FILE* out, const Symtab* st) {
     if (!out || !st) return;
     fprintf(out, "name\tkind\ttype\tdepth\tline\textra\n");
